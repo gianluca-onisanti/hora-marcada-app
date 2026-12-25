@@ -306,5 +306,3 @@ shared/                casos de teste usados pelo Jest e pelo JUnit
 drizzle/               migrações do banco
 scripts/               release (APK) e servidor web
 ```
-
-O plano completo do V2, com decisões e o que ficou de fora, está em [PLANO.md](PLANO.md).
