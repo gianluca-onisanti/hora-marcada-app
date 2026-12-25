@@ -39,3 +39,15 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Gradle do módulo nativo (compilação e testes locais do Kotlin)
+modules/*/android/build/
+modules/*/android/.gradle/
+modules/*/android/.cxx/
+modules/*/android/local.properties
+.gradle/
+.idea/
+*.iml
+
+# APKs gerados por npm run release
+/builds

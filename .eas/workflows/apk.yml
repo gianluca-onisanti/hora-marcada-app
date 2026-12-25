@@ -1,0 +1,36 @@
+# Gera o APK do Hora Marcada (perfil preview) do jeito mais rápido possível.
+#
+# Se já existe um build com o mesmo fingerprint nativo, ele só é reempacotado com o
+# JS e a versão novos (repack, poucos minutos). O build completo, que recompila o
+# nativo, só roda quando o fingerprint mudou: dependência nativa nova, config plugin,
+# código Kotlin em modules/. Mudar `version`/`versionCode` não muda o fingerprint.
+#
+# Rode com `npm run release` (scripts/release.mjs), que sobe a versão e baixa o APK.
+name: APK
+
+jobs:
+  fingerprint:
+    type: fingerprint
+
+  get_build:
+    needs: [fingerprint]
+    type: get-build
+    params:
+      platform: android
+      profile: preview
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+
+  repack:
+    needs: [get_build]
+    if: ${{ needs.get_build.outputs.build_id }}
+    type: repack
+    params:
+      build_id: ${{ needs.get_build.outputs.build_id }}
+
+  build:
+    needs: [get_build]
+    if: ${{ !needs.get_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: preview

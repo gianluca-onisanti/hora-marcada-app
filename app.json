@@ -1,25 +1,65 @@
 {
   "expo": {
-    "name": "die-tempus-app",
-    "slug": "die-tempus-app",
-    "version": "1.0.0",
+    "name": "Hora Marcada",
+    "slug": "hora-marcada",
+    "scheme": "horamarcada",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
+    "userInterfaceStyle": "automatic",
     "android": {
+      "package": "dev.gianluca.horamarcada",
+      "versionCode": 5,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#120E22",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 29,
+            "packagingOptions": {
+              "exclude": [
+                "/META-INF/AL2.0",
+                "/META-INF/LGPL2.1"
+              ]
+            }
+          }
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0716",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 190
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9ba810fa-a5c0-4c3e-84fd-6a38fe53454d"
+      }
+    },
+    "owner": "gianluca-onisanti"
   }
 }

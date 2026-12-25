@@ -1,6 +1,11 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
-  }
+    "strict": true,
+    // O TS 6 não carrega mais @types/* sozinho. Os tipos do Node ficam fora daqui de
+    // propósito: o app roda no Hermes, não no Node. Testes que usam o Node declaram
+    // `/// <reference types="node" />` no próprio arquivo.
+    "types": ["jest"]
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

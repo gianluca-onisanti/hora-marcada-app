@@ -1,0 +1,21 @@
+# Repack de um build específico, sem consultar o fingerprint.
+#
+# Para quando se sabe que o nativo não mudou mas o fingerprint mudou por outro motivo
+# (por exemplo, uma mudança na própria configuração do fingerprint). Confira antes com
+#   npx eas-cli@latest fingerprint:compare --build-id <id>
+# que a diferença não é nativa. Rode com `npm run release -- --repack-of <build id>`.
+name: Repack
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        type: string
+        required: true
+        description: ID do build (preview) a reempacotar
+
+jobs:
+  repack:
+    type: repack
+    params:
+      build_id: ${{ inputs.build_id }}

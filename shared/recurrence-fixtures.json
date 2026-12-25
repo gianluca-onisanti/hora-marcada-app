@@ -1,0 +1,284 @@
+{
+  "$comment": [
+    "Casos de recorrência e próximo disparo, rodados pelos dois lados: Jest (src/core) e JUnit (modules/hora-native).",
+    "Se um lado mudar de comportamento, este arquivo é o contrato que quebra primeiro.",
+    "Horários são locais no fuso de 'zone', no formato yyyy-MM-ddTHH:mm. Máscaras: sexta = 16, quarta = 4, todo dia = 127, seg–sex = 31, último dia do mês = -2147483648 (bit 31), última ocorrência = 32 (bit 5)."
+  ],
+  "matches": [
+    {
+      "name": "quinzenal alterna as semanas a partir da âncora",
+      "recurrence": { "repeatKind": "WEEK_INTERVAL", "daysMask": 16, "intervalWeeks": 2, "anchorDate": "2026-08-03" },
+      "yes": ["2026-08-07", "2026-08-21"],
+      "no": ["2026-08-14", "2026-08-28"]
+    },
+    {
+      "name": "a fase não depende do dia da semana da âncora",
+      "recurrence": { "repeatKind": "WEEK_INTERVAL", "daysMask": 16, "intervalWeeks": 2, "anchorDate": "2026-08-06" },
+      "yes": ["2026-08-07", "2026-08-21", "2026-09-04"],
+      "no": ["2026-08-14"]
+    },
+    {
+      "name": "datas antes da âncora também respeitam o intervalo",
+      "recurrence": { "repeatKind": "WEEK_INTERVAL", "daysMask": 16, "intervalWeeks": 2, "anchorDate": "2026-08-03" },
+      "yes": ["2026-07-24"],
+      "no": ["2026-07-31"]
+    },
+    {
+      "name": "última sexta do mês",
+      "recurrence": { "repeatKind": "MONTHLY_ORDINAL", "daysMask": 16, "ordinalMask": 32 },
+      "yes": ["2026-08-28", "2026-09-25"],
+      "no": ["2026-08-21", "2026-08-31"]
+    },
+    {
+      "name": "5ª sexta não existe em agosto de 2026",
+      "recurrence": { "repeatKind": "MONTHLY_ORDINAL", "daysMask": 16, "ordinalMask": 16 },
+      "yes": [],
+      "no": ["2026-08-07", "2026-08-14", "2026-08-21", "2026-08-28"]
+    },
+    {
+      "name": "primeira e terceira sexta",
+      "recurrence": { "repeatKind": "MONTHLY_ORDINAL", "daysMask": 16, "ordinalMask": 5 },
+      "yes": ["2026-08-07", "2026-08-21"],
+      "no": ["2026-08-14"]
+    },
+    {
+      "name": "dias 15 e 30",
+      "recurrence": { "repeatKind": "MONTHLY_DAYS", "monthDaysMask": 536887296 },
+      "yes": ["2026-08-15", "2026-08-30"],
+      "no": ["2026-08-16"]
+    },
+    {
+      "name": "dia 31 não acontece em fevereiro",
+      "recurrence": { "repeatKind": "MONTHLY_DAYS", "monthDaysMask": 1073741824 },
+      "yes": ["2026-01-31"],
+      "no": ["2026-02-28"]
+    },
+    {
+      "name": "último dia do mês acompanha o tamanho do mês",
+      "recurrence": { "repeatKind": "MONTHLY_DAYS", "monthDaysMask": -2147483648 },
+      "yes": ["2026-02-28", "2026-04-30", "2026-08-31", "2028-02-29"],
+      "no": ["2026-08-30", "2028-02-28"]
+    },
+    {
+      "name": "data única só casa com o próprio dia",
+      "recurrence": { "repeatKind": "ONCE", "anchorDate": "2026-08-18" },
+      "yes": ["2026-08-18"],
+      "no": ["2026-08-17", "2026-08-19"]
+    }
+  ],
+  "nextFire": [
+    {
+      "name": "diário com horário ainda por vir dispara hoje",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 22, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": "2026-08-05T22:00"
+    },
+    {
+      "name": "diário com horário já passado pula para amanhã",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 22, "minute": 0 }],
+      "from": "2026-08-05T23:00",
+      "expected": "2026-08-06T22:00"
+    },
+    {
+      "name": "horário exato conta como passado",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 22, "minute": 0 }],
+      "from": "2026-08-05T22:00",
+      "expected": "2026-08-06T22:00"
+    },
+    {
+      "name": "semanal cujo horário já passou volta só na semana seguinte",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 4 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": "2026-08-12T07:00"
+    },
+    {
+      "name": "dias úteis na sexta à noite pula o fim de semana",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 31 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-07T20:00",
+      "expected": "2026-08-10T07:00"
+    },
+    {
+      "name": "virada de mês e de ano",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-12-31T23:30",
+      "expected": "2027-01-01T07:00"
+    },
+    {
+      "name": "máscara vazia não agenda",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 0 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": null
+    },
+    {
+      "name": "horário inexistente no horário de verão é empurrado para frente",
+      "zone": "America/New_York",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 2, "minute": 30 }],
+      "from": "2026-03-07T12:00",
+      "expected": "2026-03-08T03:30"
+    },
+    {
+      "name": "quinzenal pula a semana intermediária",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEK_INTERVAL", "daysMask": 16, "intervalWeeks": 2, "anchorDate": "2026-08-03" },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-07T10:00",
+      "expected": "2026-08-21T07:00"
+    },
+    {
+      "name": "última sexta do mês atravessa a virada",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "MONTHLY_ORDINAL", "daysMask": 16, "ordinalMask": 32 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-28T09:00",
+      "expected": "2026-09-25T07:00"
+    },
+    {
+      "name": "5ª sexta pode faltar por meses",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "MONTHLY_ORDINAL", "daysMask": 16, "ordinalMask": 16 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": "2026-10-30T07:00"
+    },
+    {
+      "name": "dia 31 pula fevereiro inteiro",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "MONTHLY_DAYS", "monthDaysMask": 1073741824 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-01-31T10:00",
+      "expected": "2026-03-31T07:00"
+    },
+    {
+      "name": "configuração incompleta não agenda",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "MONTHLY_ORDINAL", "daysMask": 16, "ordinalMask": 0 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": null
+    },
+    {
+      "name": "data única dispara no dia marcado",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "ONCE", "anchorDate": "2026-08-18" },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": "2026-08-18T07:00"
+    },
+    {
+      "name": "data única passada não toca mais",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "ONCE", "anchorDate": "2026-08-18" },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-18T07:30",
+      "expected": null
+    },
+    {
+      "name": "data única além do horizonte de varredura ainda é encontrada",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "ONCE", "anchorDate": "2028-08-18" },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": "2028-08-18T07:00"
+    },
+    {
+      "name": "três toques: o próximo é o mais cedo que ainda não passou",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 6, "minute": 0 }, { "hour": 13, "minute": 30 }, { "hour": 21, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "expected": "2026-08-05T13:30",
+      "expectedRing": 1
+    },
+    {
+      "name": "três toques: depois do último do dia, volta ao primeiro de amanhã",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 21, "minute": 0 }, { "hour": 6, "minute": 0 }],
+      "from": "2026-08-05T22:00",
+      "expected": "2026-08-06T06:00",
+      "expectedRing": 1
+    },
+    {
+      "name": "fim de evento que cruza a meia-noite toca no dia seguinte",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 16 },
+      "rings": [{ "hour": 23, "minute": 0 }, { "hour": 1, "minute": 0, "dayOffset": 1 }],
+      "from": "2026-08-07T23:30",
+      "expected": "2026-08-08T01:00",
+      "expectedRing": 1
+    },
+    {
+      "name": "fim de evento de data única que cruza a meia-noite",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "ONCE", "anchorDate": "2026-08-18" },
+      "rings": [{ "hour": 1, "minute": 0, "dayOffset": 1 }],
+      "from": "2026-08-18T23:00",
+      "expected": "2026-08-19T01:00"
+    },
+    {
+      "name": "pular o próximo toque adia para o dia seguinte",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T22:00",
+      "skipFireAt": "2026-08-06T07:00",
+      "expected": "2026-08-07T07:00",
+      "expectedSkipped": "2026-08-06T07:00"
+    },
+    {
+      "name": "pulo semanal devolve o toque da semana seguinte",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 4 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "skipFireAt": "2026-08-12T07:00",
+      "expected": "2026-08-19T07:00",
+      "expectedSkipped": "2026-08-12T07:00"
+    },
+    {
+      "name": "pulo que não bate com o próximo toque é ignorado",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T22:00",
+      "skipFireAt": "2026-08-01T07:00",
+      "expected": "2026-08-06T07:00",
+      "expectedSkipped": null
+    },
+    {
+      "name": "pular a única ativação de uma data única não deixa nada",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "ONCE", "anchorDate": "2026-08-18" },
+      "rings": [{ "hour": 7, "minute": 0 }],
+      "from": "2026-08-05T10:00",
+      "skipFireAt": "2026-08-18T07:00",
+      "expected": null,
+      "expectedSkipped": "2026-08-18T07:00"
+    },
+    {
+      "name": "com vários toques, pular a próxima pula só um toque",
+      "zone": "America/Sao_Paulo",
+      "recurrence": { "repeatKind": "WEEKLY", "daysMask": 127 },
+      "rings": [{ "hour": 6, "minute": 0 }, { "hour": 13, "minute": 30 }],
+      "from": "2026-08-05T05:00",
+      "skipFireAt": "2026-08-05T06:00",
+      "expected": "2026-08-05T13:30",
+      "expectedSkipped": "2026-08-05T06:00"
+    }
+  ]
+}

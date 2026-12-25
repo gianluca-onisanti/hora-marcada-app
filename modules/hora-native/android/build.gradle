@@ -1,0 +1,53 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+expoModule {
+  canBePublished false
+}
+
+group = 'dev.gianluca.horamarcada'
+version = '0.2.0'
+
+android {
+  namespace "dev.gianluca.horamarcada.hora"
+  defaultConfig {
+    versionCode 2
+    versionName "0.2.0"
+    // Vai junto para o app: o R8 do build de release precisa delas (ver o arquivo).
+    consumerProguardFiles 'consumer-rules.pro'
+  }
+  lintOptions {
+    abortOnError false
+  }
+  testOptions {
+    unitTests.all {
+      // Os casos compartilhados com o Jest moram fora do módulo.
+      systemProperty 'fixtures', file('../../../shared/recurrence-fixtures.json').absolutePath
+    }
+  }
+}
+
+dependencies {
+  // Download em foreground que sobrevive à troca de app.
+  implementation 'androidx.work:work-runtime-ktx:2.11.2'
+
+  // Recorte de áudio (Transformer) e os decodificadores que ele usa.
+  implementation 'androidx.media3:media3-transformer:1.9.5'
+  implementation 'androidx.media3:media3-exoplayer:1.9.5'
+  implementation 'androidx.media3:media3-common:1.9.5'
+
+  // 4.x, a mesma linha que o React Native e o expo-asset já trazem: a 5.x seria
+  // resolvida para o app inteiro e trocaria o OkHttp debaixo deles.
+  implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+
+  // Extrator do YouTube (JitPack, já nos repositórios do projeto gerado). Fixado: o
+  // YouTube muda o player sem aviso, e atualizar o extrator é o conserto. A v0.27.2
+  // começou a migrar para Kotlin 2.5 e arrastaria o kotlin-stdlib 2.5 para o app
+  // inteiro, que compila com Kotlin 2.2: fica a v0.27.1, a última só em Java.
+  implementation 'com.github.TeamNewPipe:NewPipeExtractor:v0.27.1'
+
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.json:json:20240303'
+}

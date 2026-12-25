@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["dev.gianluca.horamarcada.hora.HoraNativeModule"]
+  }
+}

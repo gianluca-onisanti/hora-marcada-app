@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tudo o que o motor de alarme e as ferramentas de áudio precisam do sistema. Fica no
+  módulo, e não no app.json, para que permissão e componente que a usa morem juntos:
+  o manifesto do módulo é fundido no do app pelo Gradle a cada prebuild.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Alarme exato. A partir do 13 o USE_EXACT_ALARM vem concedido para despertadores;
+         antes disso é o SCHEDULE_EXACT_ALARM, que o usuário pode revogar. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" android:minSdkVersion="33" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Download por URL. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Ler os sons da pasta Music/HoraMarcada que não foram gravados por este app
+         (um MP3 copiado pelo gerenciador de arquivos, ou de uma instalação anterior). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" android:minSdkVersion="33" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
+    <application>
+
+        <!-- A tela do despertador. Tarefa própria e instância única: um toque que chega
+             com ela aberta não empilha uma segunda, e ela não arrasta o app junto. -->
+        <activity
+            android:name="dev.gianluca.horamarcada.hora.alarm.AlarmActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="dev.gianluca.horamarcada.alarm"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <service
+            android:name="dev.gianluca.horamarcada.hora.alarm.AlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <receiver
+            android:name="dev.gianluca.horamarcada.hora.alarm.AlarmReceiver"
+            android:exported="false" />
+
+        <!-- O AlarmManager esquece tudo em reboot, atualização do app e mudança de fuso
+             ou de relógio. Sem este receiver, os despertadores morreriam calados. -->
+        <receiver
+            android:name="dev.gianluca.horamarcada.hora.alarm.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+
+        <!-- O download roda num worker em foreground. A partir do Android 14 o serviço
+             de foreground do WorkManager precisa declarar o tipo, ou o setForeground
+             derruba o worker. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+    </application>
+</manifest>

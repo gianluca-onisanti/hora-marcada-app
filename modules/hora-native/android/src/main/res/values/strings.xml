@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hora_channel_alarm_name">Despertadores tocando</string>
+    <string name="hora_channel_alarm_desc">A tela e os botões do despertador enquanto ele toca.</string>
+    <string name="hora_channel_download_name">Downloads de áudio</string>
+    <string name="hora_channel_download_desc">Progresso de um som sendo baixado para a biblioteca.</string>
+</resources>
